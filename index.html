@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陈在 · Chen Zai — AI产品经理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Syne: headings | Playfair Display: large numerals | DM Sans + Noto SC: body -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #f5f4f1;
+      --surface:   #ffffff;
+      --ink:       #1a1a1a;
+      --muted:     #6b6b6b;
+      --border:    #e2e0db;
+      --accent1:   #3d7aed;
+      --accent2:   #2cba8a;
+      --accent3:   #f07a3e;
+      --tag-bg:    #eef2fd;
+      --tag-color: #3d7aed;
+      --radius:    12px;
+      --radius-lg: 20px;
+      --shadow:    0 2px 16px rgba(0,0,0,.07);
+      --shadow-md: 0 6px 32px rgba(0,0,0,.10);
+      --nav-w:     240px;
+      --ease:      .28s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', 'Noto Sans SC', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========= LAYOUT ========= */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--nav-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed; top: 0; left: 0; bottom: 0;
+      display: flex; flex-direction: column;
+      padding: 36px 24px 28px;
+      z-index: 100;
+      transition: transform var(--ease);
+    }
+
+    .avatar-wrap {
+      width: 72px; height: 72px;
+      border-radius: 50%; overflow: hidden;
+      margin-bottom: 22px;
+      border: 2.5px solid var(--border);
+      background: linear-gradient(135deg, #dde8ff 0%, #d2f5ea 100%);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative;
+    }
+    .avatar-wrap img { width:100%; height:100%; object-fit:cover; display:block; position:relative; z-index:1; }
+    .avatar-fallback {
+      font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700;
+      color: var(--accent1); position: absolute;
+    }
+
+    .sidebar-logo {
+      font-family: 'Syne', sans-serif; font-size: 21px; font-weight: 800;
+      letter-spacing: -.4px; line-height: 1.1; margin-bottom: 35px; color: var(--ink);
+    }
+    .sidebar-logo span { color: var(--accent1); }
+    .sidebar-role {
+      font-size: 11px; color: var(--muted); letter-spacing: .06em;
+      text-transform: uppercase; font-weight: 500; margin-bottom: 32px;
+    }
+
+    .nav { list-style: none; flex: 1; }
+    .nav li + li { margin-top: 2px; }
+    .nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px;
+      text-decoration: none; font-size: 13.5px; font-weight: 500;
+      color: var(--muted);
+      transition: background var(--ease), color var(--ease);
+      cursor: pointer;
+    }
+    .nav-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      border: 1.5px solid currentColor; flex-shrink: 0;
+      transition: background var(--ease);
+    }
+    .nav a:hover  { background: var(--tag-bg); color: var(--accent1); }
+    .nav a.active { background: var(--tag-bg); color: var(--accent1); font-weight: 600; }
+    .nav a.active .nav-dot { background: var(--accent1); border-color: var(--accent1); }
+
+    .sidebar-footer {
+      margin-top: auto; padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .contact-link {
+      display: flex; align-items: center; gap: 7px;
+      color: var(--muted); text-decoration: none; font-size: 12px;
+      padding: 4px 0; transition: color var(--ease); word-break: break-all;
+    }
+    .contact-link:hover { color: var(--accent1); }
+    .ci { width:14px; height:14px; flex-shrink:0; }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--nav-w); flex: 1;
+      max-width: calc(100vw - var(--nav-w));
+      display: flex; flex-direction: column;
+    }
+
+    .section { display: none; animation: fadeUp .32s ease both; flex-direction: column; }
+    .section.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========= MOBILE ========= */
+    .mobile-header {
+      display: none; position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      z-index: 200; align-items: center; justify-content: space-between; padding: 0 20px;
+    }
+    .mobile-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; }
+    .mobile-title span { color: var(--accent1); }
+    .burger {
+      width: 34px; height: 34px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; border: none; background: transparent;
+    }
+    .burger span {
+      display: block; width: 20px; height: 1.8px;
+      background: var(--ink); border-radius: 2px;
+      transition: transform var(--ease), opacity var(--ease);
+    }
+    .burger.open span:nth-child(1) { transform: translateY(6.8px) rotate(45deg); }
+    .burger.open span:nth-child(2) { opacity: 0; }
+    .burger.open span:nth-child(3) { transform: translateY(-6.8px) rotate(-45deg); }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.38); z-index: 99; }
+
+    /* ========= SHARED ========= */
+    .sec-header { padding: 48px 48px 0; margin-bottom: 32px; }
+    .sec-eyebrow {
+      font-size: 10.5px; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent2); margin-bottom: 6px;
+    }
+    .sec-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(24px, 2.8vw, 34px); font-weight: 800;
+      letter-spacing: -.5px; color: var(--ink); line-height: 1.15;
+    }
+
+    .tag {
+      display: inline-block; background: var(--tag-bg); color: var(--tag-color);
+      font-size: 11px; font-weight: 500; padding: 3px 10px;
+      border-radius: 20px; letter-spacing: .02em;
+    }
+    .tag.green  { background: #e2f8f0; color: #1a9a6c; }
+    .tag.orange { background: #fef0e8; color: #c75e1e; }
+    .tag.purple { background: #ede9ff; color: #6b4ef7; }
+
+    /* ========= HERO ========= */
+    #hero { min-height: 100vh; }
+
+    .hero-grid {
+      flex: 1; display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 40px;
+      min-height: 100vh;
+      align-items: stretch;
+    }
+
+    .hero-left { display: flex; flex-direction: column; }
+    .hero-intro {
+      border-radius: var(--radius-lg); padding: 40px 38px 36px;
+      display: flex; flex-direction: column; flex: 1;
+    }
+
+    .hero-name {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 4.2vw, 58px); font-weight: 800;
+      letter-spacing: -2px; line-height: 1.0; margin-bottom: 6px;
+    }
+    .hero-name .accent { color: var(--accent1); }
+    .hero-pinyin { font-size: 12.5px; color: var(--muted); letter-spacing: .1em; margin-bottom: 22px; }
+    .hero-tagline { font-size: 14px; line-height: 1.75; color: var(--ink); margin-bottom: 26px; margin-top: auto; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .hero-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-tagline strong { color: var(--accent1); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 22px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: none;
+      transition: background var(--ease), color var(--ease), box-shadow var(--ease);
+    }
+    .btn-primary { background: var(--accent1); color: #fff; }
+    .btn-primary:hover { background: #2c62cc; box-shadow: 0 4px 16px rgba(61,122,237,.3); }
+    .btn-outline { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent1); color: var(--accent1); background: var(--tag-bg); }
+
+    .hero-right { display: flex; flex-direction: column; gap: 16px; justify-content: flex-end; }
+
+    /* 3 stat cards (76.7% removed) */
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px 16px 18px;
+      text-align: center; transition: box-shadow var(--ease);
+    }
+    .stat-card:hover { box-shadow: var(--shadow); }
+    /* Playfair Display for all large numbers — elegant serif contrast */
+    .stat-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 34px; font-weight: 900; color: var(--accent1);
+      letter-spacing: -1px; line-height: 1; margin-bottom: 6px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.5; }
+
+    .highlight-card {
+      background: linear-gradient(135deg, #1a2744 0%, #0e1c3a 100%);
+      border-radius: var(--radius-lg); padding: 26px 28px; color: #fff; flex-shrink: 0;
+    }
+    .hc-label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+      color: rgba(255,255,255,.45); margin-bottom: 10px; font-weight: 600;
+    }
+    .hc-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent2); flex-shrink: 0;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .4; transform: scale(.8); }
+    }
+    .hc-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .hc-desc { font-size: 13px; color: rgba(255,255,255,.65); line-height: 1.6; }
+
+    .skill-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px 24px;
+    }
+    .skill-card-label {
+      font-size: 10.5px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--accent2); margin-bottom: 14px;
+    }
+    .skill-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-pill {
+      display: inline-block; padding: 6px 13px; border-radius: 20px;
+      font-size: 12.5px; font-weight: 500;
+      background: var(--bg); border: 1.5px solid var(--border); color: var(--ink);
+      transition: border-color var(--ease), background var(--ease), color var(--ease);
+    }
+    .skill-pill:hover { border-color: var(--accent1); background: var(--tag-bg); color: var(--accent1); }
+
+    /* ========= PROJECTS ========= */
+    .projects-wrap { padding: 0 48px 64px; flex: 1; }
+    .projects-grid { display: grid; gap: 18px; }
+    .proj-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 26px 28px 24px;
+      position: relative; overflow: hidden;
+      transition: box-shadow var(--ease), transform var(--ease);
+    }
+    .proj-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+    .proj-card.c1::before { background: var(--accent1); }
+    .proj-card.c2::before { background: var(--accent2); }
+    .proj-card.c3::before { background: var(--accent3); }
+    .proj-card.c4::before { background: #a855f7; }
+    .proj-card.c5::before { background: #ec4899; }
+    .proj-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .proj-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .proj-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .proj-date { font-size: 11.5px; color: var(--muted); }
+    .proj-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -.3px; margin-bottom: 14px; color: var(--ink); }
+    .proj-bullets { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .proj-bullets li { font-size: 13px; line-height: 1.65; color: #383838; padding-left: 18px; position: relative; }
+    .proj-bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--accent1); font-size: 10px; top: 4px; }
+    .proj-bullets li strong { color: var(--ink); }
+
+    /* ========= EDUCATION ========= */
+    .edu-wrap { padding: 0 48px 64px; flex: 1; }
+    .edu-timeline { display: flex; flex-direction: column; gap: 14px; }
+    .edu-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px 26px;
+      display: flex; align-items: flex-start; gap: 18px;
+      transition: box-shadow var(--ease);
+    }
+    .edu-card:hover { box-shadow: var(--shadow); }
+    .edu-icon-box {
+      width: 40px; height: 40px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .edu-icon-box.blue  { background: #dde8ff; }
+    .edu-icon-box.green { background: #d2f5ea; }
+    .edu-school { font-family: 'Syne', sans-serif; font-size: 15.5px; font-weight: 700; margin-bottom: 3px; }
+    .edu-degree { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .edu-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .edu-period { font-size: 11.5px; color: var(--muted); }
+    .edu-card.dark {
+      background: linear-gradient(135deg, #1a2744 0%, #0e1c3a 100%);
+      border-color: transparent; color: #fff;
+    }
+    .edu-card.dark .edu-school { color: #fff; }
+    .edu-card.dark .edu-degree { color: rgba(255,255,255,.65); }
+    .edu-card.dark .edu-period { color: rgba(255,255,255,.4); }
+    .edu-card.dark .tag { background: rgba(255,255,255,.14); color: rgba(255,255,255,.9); }
+
+    /* ========= SKILLS ========= */
+    .skills-wrap { padding: 0 48px 64px; flex: 1; }
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 36px; }
+    .skill-group {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px 24px;
+    }
+    .skill-group-title {
+      font-family: 'Syne', sans-serif; font-size: 13.5px; font-weight: 700;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .sg-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .awards-sec-title {
+      font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800;
+      letter-spacing: -.4px; margin-bottom: 16px; margin-top: 36px;
+    }
+    .awards-grid { display: flex; flex-direction: column; gap: 12px; }
+    .award-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px 24px;
+      display: flex; align-items: center; gap: 18px;
+      transition: box-shadow var(--ease);
+    }
+    .award-card:hover { box-shadow: var(--shadow); }
+    .award-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--tag-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .award-title { font-family: 'Syne', sans-serif; font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+    .award-desc  { font-size: 12.5px; color: var(--muted); }
+
+    /* ========= CAROUSEL ========= */
+    .hero-carousel {
+      height: 270px; /* 在这里直接控制高度！你可以改成 200px、260px 等，直到你满意为止 */
+      margin-bottom: auto; /* 把下方的卡片往下推，让轮播图靠上对齐 */ 
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border); /* 保持和其他卡片一致的边框 */
+      background: var(--surface);
+    }
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .carousel-track img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 保证图片无论长宽比如何，都能填满且不变形 */
+      flex-shrink: 0;
+    }
+    .carousel-indicators {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+    .carousel-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: background var(--ease), transform var(--ease);
+    }
+    .carousel-dot:hover { background: rgba(255, 255, 255, 0.8); }
+    .carousel-dot.active { background: #ffffff; transform: scale(1.3); }
+
+    /* ========= RESPONSIVE ========= */
+    @media (max-width: 960px) {
+      :root { --nav-w: 0px; }
+      .sidebar { transform: translateX(-100%); width: 260px; z-index: 150; padding-top: 68px; }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; max-width: 100vw; }
+      .mobile-header { display: flex; }
+      .overlay.visible { display: block; }
+
+      #hero { min-height: auto; }
+      .hero-grid { grid-template-columns: 1fr; min-height: auto; padding: 80px 20px 40px; }
+      .hero-left { margin-bottom: 16px; }
+      .stat-row  { grid-template-columns: 1fr 1fr 1fr; }
+      .skills-grid { grid-template-columns: 1fr; }
+      .sec-header, .projects-wrap, .edu-wrap, .skills-wrap { padding-left: 20px; padding-right: 20px; }
+      .sec-header { padding-top: 80px; }
+    }
+
+    @media (max-width: 480px) {
+      .stat-row  { grid-template-columns: 1fr 1fr; }
+      .hero-name { font-size: 32px; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<header class="mobile-header">
+  <span class="mobile-title">陈在 <span>·</span> Chen</span>
+  <button class="burger" id="burger" aria-label="菜单">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<div class="overlay" id="overlay"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="avatar-wrap" id="avatarWrap">
+      <span class="avatar-fallback" id="avatarFallback">陈</span>
+    </div>
+    <div class="sidebar-logo">陈在<br /><span>Chen Zai</span></div>
+   
+
+    <ul class="nav" id="nav">
+      <li><a href="#" class="active" data-section="hero"><span class="nav-dot"></span> 个人简介</a></li>
+      <li><a href="#" data-section="projects"><span class="nav-dot"></span> 项目经历</a></li>
+      <li><a href="#" data-section="education"><span class="nav-dot"></span> 教育背景</a></li>
+      <li><a href="#" data-section="skills"><span class="nav-dot"></span> 技能 &amp; 荣誉</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a class="contact-link" href="tel:+8618780271110">
+        <svg class="ci" viewBox="0 0 14 14" fill="none"><path d="M2.5 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .49.4l.5 2.5a.5.5 0 0 1-.27.54l-1.1.55a7.5 7.5 0 0 0 3.88 3.88l.55-1.1a.5.5 0 0 1 .54-.27l2.5.5a.5.5 0 0 1 .4.49v2a.5.5 0 0 1-.5.5A10.5 10.5 0 0 1 2 2.5.5.5 0 0 1 2.5 2Z" stroke="currentColor" stroke-width="1.1"/></svg>
+        +86 187 8027 1110
+      </a>
+      <a class="contact-link" href="mailto:zai_seuc@berkeley.edu">
+        <svg class="ci" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3" width="11" height="8" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="m1.5 3.5 5.5 4 5.5-4" stroke="currentColor" stroke-width="1.1"/></svg>
+        zai_seuc@berkeley.edu
+      </a>
+      <a class="contact-link" href="mailto:chen_seuc@qq.com">
+        <svg class="ci" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="3" width="11" height="8" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="m1.5 3.5 5.5 4 5.5-4" stroke="currentColor" stroke-width="1.1"/></svg>
+        chen_seuc@qq.com
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- HERO -->
+    <section class="section active" id="hero">
+      <div class="hero-grid">
+
+        <div class="hero-left">
+          <div class="hero-intro">
+            <div class="hero-name">陈在<br /><span class="accent">Chen Zai</span></div>
+            <p class="hero-tagline">
+              我是陈在，一名环境设计背景的设计研究者，即将就读于 UC Berkeley MDes 项目。<br/>
+              我关注的核心问题是：<br/><strong>空间、身体与技术系统如何共同塑造我们对世界的感知</strong>。<br/>
+              我的实践横跨城市研究、空间计算、机器学习与交互媒体，<br/>试图在数据与直觉之间、自然与系统之间，找到新的设计语言。
+            </p>
+            <div class="hero-tags">
+              <span class="tag">洞察驱动的设计</span>
+              <span class="tag green">原型构建</span>
+              <span class="tag orange">系统思维</span>
+              <span class="tag purple">人机交互</span>
+            </div>
+            <div class="hero-links">
+              <a class="btn btn-primary" href="mailto:chen_seuc@qq.com">联系我</a>
+              <a class="btn btn-outline" href="#" onclick="switchSection('projects');return false;">查看项目 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right"> 
+          <div class="hero-carousel">
+            <div class="carousel-track" id="carouselTrack">
+              <img src="images/forest.png" alt="Project 1">
+              <img src="images/pet.png" alt="Project 2">
+              <img src="images/silent.png" alt="Project 3">
+              <img src="images/urban.png" alt="Project 4">
+              <img src="images/vr.png" alt="Project 5">
+            </div>
+            <div class="carousel-indicators" id="carouselIndicators"></div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-num">3.7</div>
+              <div class="stat-label">GPA / 4.0<br/>专业排名 1/18</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" style="color:var(--accent2)">7.5</div>
+              <div class="stat-label">IELTS<br/>雅思成绩</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" style="color:var(--accent3)">5+</div>
+              <div class="stat-label">AI 产品<br/>原型项目</div>
+            </div>
+          </div>
+
+          <div class="highlight-card">
+            <div class="hc-label"><span class="hc-dot"></span>即将入学</div>
+            <div class="hc-title">UC Berkeley — Master of Design (MDes)</div>
+            <div class="hc-desc">2026 年秋季入学 · 持续探索设计 × 技术 × 产品交叉领域</div>
+          </div>
+
+          <div class="skill-card">
+            <div class="skill-card-label">核心能力</div>
+            <div class="skill-pills">
+              <span class="skill-pill">需求调研与重构</span>
+              <span class="skill-pill">快速原型验证</span>
+              <span class="skill-pill">机器学习</span>
+              <span class="skill-pill">硬件原型</span>
+              <span class="skill-pill">传感器信号处理</span>
+              <span class="skill-pill">UE5 Blueprint</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+      <div class="sec-header">
+        <div class="sec-eyebrow">Project Experience</div>
+        <div class="sec-title">项目经历</div>
+      </div>
+      <div class="projects-wrap">
+        <div class="projects-grid">
+
+          <div class="proj-card c1">
+            <div class="proj-meta">
+              <div class="proj-tags"><span class="tag">机器学习</span><span class="tag purple">个人项目</span></div>
+              <span class="proj-date">2025.04 – 09</span>
+            </div>
+            <div class="proj-title">多模态城市活力感知系统 · Urban Mirage</div>
+            <ul class="proj-bullets">
+              <li><strong>识别核心问题：</strong>城市规划部门与地产开发商在新区开发后难以量化"活力"指标，传统方案依赖卫星图判断建筑密度，但无法区分"建成"与"有人"。</li>
+              <li><strong>问题重定义：</strong>将问题从"图像分类"重新定义为"声学+视觉多模态感知"，以声音作为活力的直接信号，比建筑密度更接近真实使用状态。</li>
+              <li><strong>技术选型逻辑：</strong>因真实鬼城数据稀缺，决策采用代理数据方案（TAU声学库 + Cityscapes），将数据成本压缩至个人可完成量级；基于 TensorFlow 构建双路 CNN，加权融合利用两模态误分类互补性，<strong>准确率 76.7%，较单模态提升 12–15%</strong>。</li>
+              <li><strong>结果与落地：</strong>在成都郊区完成实地部署验证，证明该方案具备规模化落地路径。</li>
+            </ul>
+          </div>
+
+          <div class="proj-card c2">
+            <div class="proj-meta">
+              <div class="proj-tags"><span class="tag green">机器学习</span><span class="tag purple">个人项目</span></div>
+              <span class="proj-date">2025.12</span>
+            </div>
+            <div class="proj-title">被动式脑卒中早期检测系统 · Silent Signal</div>
+            <ul class="proj-bullets">
+              <li><strong>用户痛点洞察：</strong>现有可穿戴急救设备均依赖主动操作，而脑卒中发作时运动与认知能力同步丧失，形成根本性求助盲区。</li>
+              <li><strong>产品定义决策：</strong>将产品从"报警设备"转向"被动监测系统"，无需患者主动操作，打破传统急救逻辑。</li>
+              <li><strong>特征选型决策：</strong>基于 FAST 原则锁定面部肌肉不对称作为最早体征，对比后选择双侧 EMG（肌电）替代摄像头方案，兼顾隐私（无视频）与精度（直接反映神经指令）。</li>
+              <li><strong>算法选型逻辑：</strong>因样本不足千条，选择随机森林而非深度学习，保证小样本下的泛化稳定性；<strong>训练集准确率 97.5%</strong>，<strong>实测四场景准确率 84.2%–98.8%</strong>，判断延迟 100ms。</li>
+            </ul>
+          </div>
+
+          <div class="proj-card c3">
+            <div class="proj-meta">
+              <div class="proj-tags"><span class="tag orange">IoT 系统</span><span class="tag purple">个人项目</span></div>
+              <span class="proj-date">2025.08 – 10</span>
+            </div>
+            <div class="proj-title">非侵入式宠物远程陪伴系统 · Pet Space</div>
+            <ul class="proj-bullets">
+              <li><strong>需求重定义：</strong>职场人与宠物分离的核心痛点是<strong>情感锚点缺失</strong>；将产品目标从"远程监控"转向"情感感知"，以规避屏幕依赖强化的设计误区。</li>
+              <li><strong>技术选型决策：</strong>基于 Calm Technology 理论，选择位置信息+声音片段替代实时视频流，以最小信息量传递陪伴感，同时规避隐私顾虑与注意力打扰。</li>
+              <li><strong>硬件集成：</strong>以 ESP32-C3 为核心节点整合红外与雷达传感器，完成中央服务器+检测节点+移动终端三层架构软硬件联调，实现宠物位置与音频状态实时同步。</li>
+              <li><strong>原型验证：</strong>完成端到端软硬件联调，验证非视觉感知路径的技术可行性。</li>
+            </ul>
+          </div>
+
+          <div class="proj-card c4">
+            <div class="proj-meta">
+              <div class="proj-tags"><span class="tag purple">VR 空间交互</span><span class="tag">个人项目</span></div>
+              <span class="proj-date">2025.09 – 11</span>
+            </div>
+            <div class="proj-title">VR 空间办公系统 · CUBIK</div>
+            <ul class="proj-bullets">
+              <li><strong>产品问题重构：</strong>竞品调研发现现有 VR 办公工具（Meta Horizon Workrooms、Microsoft Mesh）照搬平面文件系统逻辑，用户在三维空间中仍以"文件夹/路径"组织信息，空间优势被完全抵消。</li>
+              <li><strong>产品创新点：</strong>将文件层级结构映射为空间位置结构，以立方体六面对应六大工作场景，用物理方位替代抽象文件夹，交互从<strong>"输入命令"转变为"具身动作"</strong>。</li>
+              <li><strong>原型实现：</strong>基于 UE5 Blueprint 独立开发核心交互逻辑，通过 Meta Quest 完成实机模拟，验证空间导航的认知效率优于传统层级结构。</li>
+            </ul>
+          </div>
+
+          <div class="proj-card c5">
+            <div class="proj-meta">
+              <div class="proj-tags"><span class="tag" style="background:#fce8f5;color:#b8318a">严肃游戏设计</span><span class="tag">个人项目</span></div>
+              <span class="proj-date">2025.09 – 11</span>
+            </div>
+            <div class="proj-title">生态教育游戏 · Fragments of the Forest</div>
+            <ul class="proj-bullets">
+              <li><strong>问题重构：</strong>现有现有自然教育产品的核心失败点在于用"知识传递"替代"情感连接"，学习目标与游戏乐趣相互打断。项目将设计目标从"传递生态知识"重新定义为"重建与自然的情感连接"，以体验驱动认知。</li>
+              <li><strong>关卡与玩法策划：</strong>将生态廊道理论映射为3关卡递进结构（栖息地碎片化→物种竞争→廊道重建），每关以一个生态矛盾驱动核心玩法；NPC行为基于玩家距离动态触发，每次探索产生差异化叙事。</li>
+              <li><strong>多视角系统设计：</strong>设计人类→松鼠→蚂蚁三层视角切换，以直观的场景视觉效果替代大部分文字引导，强化感知体验。</li>
+              <li><strong>原型实现</strong>基于Unreal Engine 5 开发，使用蓝图实现所有交互和玩法逻辑，具备可演示的完整游戏流程。</li>
+            </ul>
+          </div>
+
+          <div class="proj-card c1">
+            <div class="proj-meta">
+              <div class="proj-tags"><span class="tag">团队项目</span><span class="tag green">72小时限时赛</span></div>
+              <span class="proj-date">2024 · 国家二等奖</span>
+            </div>
+            <div class="proj-title">天津盐田景区特色街道设计 · 2024 中国好创意设计大赛</div>
+            <ul class="proj-bullets">
+              <li><strong>团队主导：</strong>主导三人团队从场地调研到高保真原型的全流程交付，承担前期调研、核心方案决策与最终原型制作全链路输出。</li>
+              <li><strong>关键决策：</strong>赛中识别原方案与场地条件偏差后主导方向收敛，在信息不完整的约束下完成决策并按时交付——覆盖从判断到落地的完整环节。</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="section" id="education">
+      <div class="sec-header">
+        <div class="sec-eyebrow">Education Background</div>
+        <div class="sec-title">教育背景</div>
+      </div>
+      <div class="edu-wrap">
+        <div class="edu-timeline">
+
+          <div class="edu-card dark">
+            <div class="edu-icon-box blue">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L2 6.5l8 4.5 8-4.5L10 2Z" stroke="#3d7aed" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 8.5v4.5c0 1.1 2.24 2 5 2s5-.9 5-2V8.5" stroke="#3d7aed" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="edu-school">加州大学伯克利分校</div>
+              <div class="edu-degree">Master of Design (MDes) · 硕士研究生</div>
+              <div class="edu-meta">
+                <span class="tag">2026 年秋季入学</span>
+                <span class="edu-period">UC Berkeley · 即将就读</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="edu-card">
+            <div class="edu-icon-box blue">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="11" rx="1.5" stroke="#3d7aed" stroke-width="1.4"/><path d="M7 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1" stroke="#3d7aed" stroke-width="1.4"/><path d="M7 10h6M7 13h4" stroke="#3d7aed" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="edu-school">南开大学</div>
+              <div class="edu-degree">环境设计 · 本科</div>
+              <div class="edu-meta">
+                <span class="tag">GPA 3.7 / 4.0</span>
+                <span class="tag green">专业排名 1 / 18</span>
+                <span class="edu-period">2022.09 – 2026.06</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="edu-card">
+            <div class="edu-icon-box green">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#2cba8a" stroke-width="1.4"/><path d="M10 6v4l3 2" stroke="#2cba8a" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1">
+              <div class="edu-school">加州大学伯克利分校 · 夏季访学</div>
+              <div class="edu-degree">Summer Session · 国际交流项目</div>
+              <div class="edu-meta">
+                <span class="tag orange">课程成绩 3.9 / 4.0</span>
+                <span class="edu-period">2024.07 – 2024.08</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS & AWARDS -->
+    <section class="section" id="skills">
+      <div class="sec-header">
+        <div class="sec-eyebrow">Skills &amp; Honors</div>
+        <div class="sec-title">技能 &amp; 荣誉</div>
+      </div>
+      <div class="skills-wrap">
+        <div class="skills-grid">
+
+          <div class="skill-group">
+            <div class="skill-group-title"><span class="sg-dot" style="background:var(--accent1)"></span>编程与开发</div>
+            <div class="skill-tags">
+              <span class="skill-pill">Python</span>
+              <span class="skill-pill">嵌入式原型</span>
+              <span class="skill-pill">UE5 Blueprint</span>
+              <span class="skill-pill">VR 串流开发</span>
+              <span class="skill-pill">3D 打印</span>
+              <span class="skill-pill">Arduino / ESP32</span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-group-title"><span class="sg-dot" style="background:var(--accent2)"></span>设计工具</div>
+            <div class="skill-tags">
+              <span class="skill-pill">Figma</span>
+              <span class="skill-pill">Rhino</span>
+              <span class="skill-pill">Blender</span>
+              <span class="skill-pill">Adobe Ps / Ai / Pr</span>
+              <span class="skill-pill">原型设计</span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-group-title"><span class="sg-dot" style="background:var(--accent3)"></span>AI 深度协作</div>
+            <div class="skill-tags">
+              <span class="skill-pill">Claude / Gemini</span>
+              <span class="skill-pill">Claude Code Extension</span>
+              <span class="skill-pill">即梦 · 概念视觉生成</span>
+              <span class="skill-pill">混元 AI · 3D 原型</span>
+              <span class="skill-pill">AI 辅助代码调试</span>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-group-title"><span class="sg-dot" style="background:#a855f7"></span>语言 &amp; 软技能</div>
+            <div class="skill-tags">
+              <span class="skill-pill">英语 IELTS 7.5</span>
+              <span class="skill-pill">中文母语</span>
+              <span class="skill-pill">需求调研与重构</span>
+              <span class="skill-pill">方案权衡决策</span>
+              <span class="skill-pill">跨团队协作</span>
+              <span class="skill-pill">快速原型验证</span>
+              <span class="skill-pill">项目节奏管理</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="awards-sec-title">荣誉 &amp; 证书</div>
+        <div class="awards-grid">
+
+          <div class="award-card">
+            <div class="award-badge">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="8" r="5" stroke="#3d7aed" stroke-width="1.4"/><path d="M6.5 12.5 5 18l5-2 5 2-1.5-5.5" stroke="#3d7aed" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="award-title">2024 中国好创意设计大赛 · 国家二等奖</div>
+              <div class="award-desc">天津盐田景区特色街道设计 · 三人团队主力成员，主导方案决策与原型交付</div>
+            </div>
+          </div>
+
+          <div class="award-card">
+            <div class="award-badge">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2l2.09 4.26L17 7.27l-3.5 3.41.83 4.82L10 13.27l-4.33 2.23.83-4.82L3 7.27l4.91-.71L10 2Z" stroke="#3d7aed" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="award-title">南开大学 · 专业成绩排名 1 / 18</div>
+              <div class="award-desc">环境设计专业 · GPA 3.7 / 4.0 · 2022–2026</div>
+            </div>
+          </div>
+
+          <div class="award-card">
+            <div class="award-badge">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L2 6.5l8 4.5 8-4.5L10 2Z" stroke="#2cba8a" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 8.5v4.5c0 1.1 2.24 2 5 2s5-.9 5-2V8.5" stroke="#2cba8a" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="award-title">IELTS 雅思 7.5 分</div>
+              <div class="award-desc">具备独立调研前沿技术文献与英文学术报告撰写能力</div>
+            </div>
+          </div>
+
+          <div class="award-card">
+            <div class="award-badge">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#f07a3e" stroke-width="1.4"/><path d="M7 10l2 2 4-4" stroke="#f07a3e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="award-title">UC Berkeley 夏季访学 · 课程 GPA 3.9</div>
+              <div class="award-desc">国际交流学习项目 · 2024.07 – 2024.08</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  /* AVATAR PROBE */
+  (function() {
+    var fmts = ['avatar.png','avatar.jpg','avatar.jpeg'];
+    var wrap = document.getElementById('avatarWrap');
+    var fb   = document.getElementById('avatarFallback');
+    var i = 0;
+    function next() {
+      if (i >= fmts.length) return;
+      var img = new Image();
+      img.onload = function() {
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;';
+        wrap.appendChild(img);
+        fb.style.display = 'none';
+      };
+      img.onerror = function() { i++; next(); };
+      img.src = fmts[i];
+    }
+    next();
+  })();
+
+  /* SECTION SWITCHING */
+  var navLinks = document.querySelectorAll('.nav a');
+  var sections = document.querySelectorAll('.section');
+  var sidebar  = document.getElementById('sidebar');
+  var burger   = document.getElementById('burger');
+  var overlay  = document.getElementById('overlay');
+
+  function switchSection(id) {
+    sections.forEach(function(s) { s.classList.remove('active'); });
+    navLinks.forEach(function(a) { a.classList.remove('active'); });
+    var t = document.getElementById(id);
+    if (t) t.classList.add('active');
+    var l = document.querySelector('.nav a[data-section="' + id + '"]');
+    if (l) l.classList.add('active');
+    sidebar.classList.remove('open');
+    burger.classList.remove('open');
+    overlay.classList.remove('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  navLinks.forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      switchSection(this.dataset.section);
+    });
+  });
+
+  burger.addEventListener('click', function() {
+    var o = !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', o);
+    burger.classList.toggle('open', o);
+    overlay.classList.toggle('visible', o);
+  });
+  overlay.addEventListener('click', function() {
+    sidebar.classList.remove('open');
+    burger.classList.remove('open');
+    overlay.classList.remove('visible');
+  });
+
+  /* CAROUSEL LOGIC */
+  const track = document.getElementById('carouselTrack');
+  const indicatorsContainer = document.getElementById('carouselIndicators');
+  
+  if (track && indicatorsContainer) {
+    const images = track.querySelectorAll('img');
+    let currentIndex = 0;
+
+    // 根据图片数量动态生成小圆点
+    images.forEach(function(_, index) {
+      const dot = document.createElement('div');
+      dot.classList.add('carousel-dot');
+      if (index === 0) dot.classList.add('active');
+      dot.addEventListener('click', function() { goToSlide(index); });
+      indicatorsContainer.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll('.carousel-dot');
+
+    function goToSlide(index) {
+      currentIndex = index;
+      track.style.transform = 'translateX(-' + (currentIndex * 100) + '%)';
+      dots.forEach(function(d) { d.classList.remove('active'); });
+      dots[currentIndex].classList.add('active');
+    }
+
+    // 自动播放，每 3500 毫秒（3.5秒）切换一次
+    setInterval(function() {
+      let nextIndex = (currentIndex + 1) % images.length;
+      goToSlide(nextIndex);
+    }, 3500);
+  }
+</script>
+</body>
+</html>
